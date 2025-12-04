@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .task { border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+        .completed { background: #d4edda; }
+        .not-completed { background: #f8d7da; }
+        form { display: inline; }
+        button { margin: 5px; }
+    </style>
+</head>
+<body>
+
+<h1>Добавить задачу:</h1>
+
+<form th:action="@{/tasks}" method="POST" th:object="${newTask}">
+    *Название: <input type="text" th:field="*{title}" required
+    style="width: 800px; padding: 8px;"><br><br>
+    Описание : <textarea th:field="*{description}"
+    cols="109" rows ="2"></textarea><br><br>
+    *Дедлайн: <input type="date" th:field="*{deadline}" required><br><br>
+    <button type="submit">Добавить</button>
+</form>
+
+<hr>
+
+<h1>Список задач:</h1>
+
+<div th:each="task : ${tasks}">
+    <div th:class="${task.isCompleted} ? 'task completed' : 'task not-completed'">
+        <small style="color: #669;">ID: <span th:text="${task.id}"></span></small>
+        <h3 th:text="${task.title}"></h3>
+        <p th:text="${task.description} ?: 'Нет описания'"></p>
+
+
+
+        <p>Дедлайн:
+            <span th:if="${task.deadline != null}">
+            <span th:text="${#temporals.format(task.deadline, 'dd.MM.yyyy')}"></span>
+                <span class="days-calc"
+                    th:attr="data-date=${task.deadline.toString()}">
+                </span>
+            </span>
+        </p>
+
+        <p>Статус:
+            <span th:if="${task.isCompleted}">Выполнено</span>
+            <span th:unless="${task.isCompleted}">Не выполнено</span>
+        </p>
+
+        <form th:action="@{/tasks/{id}/toggle(id=${task.id})}" method="POST">
+            <input type="hidden" name="_method" value="PUT">
+            <button type="submit">Изменить статус</button>
+        </form>
+
+        <form th:action="@{/tasks/{id}(id=${task.id})}" method="POST">
+            <input type="hidden" name="_method" value="DELETE">
+            <button type="submit">Удалить</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const dateInput = document.querySelector('input[type="date"]');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+    }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.days-calc').forEach(function(element) {
+            const dateStr = element.getAttribute('data-date');
+            if (dateStr) {
+                const parts = dateStr.split('-');
+                const deadline = new Date(parts[0], parts[1] - 1, parts[2]);
+                const today = new Date();
+
+                today.setHours(0, 0, 0, 0);
+                deadline.setHours(0, 0, 0, 0);
+
+                const diffTime = deadline.getTime() - today.getTime();
+                const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays < 0) {
+                    element.textContent = ' (Просрочено на ' + Math.abs(diffDays) + ' дней)';
+                    element.style.color = 'red';
+                    element.style.fontWeight = 'bold';
+                } else if (diffDays === 0) {
+                    element.textContent = ' (Сегодня!)';
+                    element.style.color = 'orange';
+                    element.style.fontWeight = 'bold';
+                } else {
+                    element.textContent = ' (' + diffDays + ' дней до дедлайна)';
+                    element.style.color = 'green';
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+

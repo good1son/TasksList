@@ -1,0 +1,39 @@
+spring:
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+  mvc:
+    view:
+      prefix: classpath:/templates/
+      suffix: .html
+    hiddenmethod:
+      filter:
+        enabled: true
+
+server:
+  port: 8080
